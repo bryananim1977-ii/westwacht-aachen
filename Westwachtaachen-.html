@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>DJK Westwacht 08 Aachen</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Exo+2:wght@200;300;400;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --r:#E8001A;--r2:#ff2244;--r-glow:rgba(232,0,26,.35);
+  --gold:#FFD060;--gold2:#ffb800;
+  --cyan:#00E5FF;--cyan-glow:rgba(0,229,255,.25);
+  --bg:#04070F;--bg2:#070D1A;--bg3:#0B1220;
+  --panel:rgba(11,18,32,.85);--panel2:rgba(18,28,50,.7);
+  --border:rgba(0,229,255,.12);--border2:rgba(232,0,26,.3);
+  --txt:#A8BDD8;--txt2:#D0E4F8;--white:#F0F8FF;
+  --font-title:'Orbitron',sans-serif;
+  --font-body:'Exo 2',sans-serif;
+  --font-mono:'Share Tech Mono',monospace;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:var(--font-body);background:var(--bg);color:var(--txt);overflow-x:hidden;cursor:none}
+ 
+/* CUSTOM CURSOR */
+.cursor-ring{width:36px;height:36px;border:1.5px solid var(--cyan);border-radius:50%;position:fixed;transform:translate(-50%,-50%);transition:width .2s,height .2s,border-color .2s;pointer-events:none;z-index:9998}
+.cursor-dot{width:6px;height:6px;background:var(--r2);border-radius:50%;position:fixed;transform:translate(-50%,-50%);pointer-events:none;z-index:9999}
+ 
+/* SCANLINES */
+body::after{content:'';position:fixed;inset:0;background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,.07) 2px,rgba(0,0,0,.07) 4px);pointer-events:none;z-index:5000}
+ 
+/* PARTICLE CANVAS */
+#particles{position:fixed;inset:0;z-index:0;pointer-events:none}
+ 
+/* NAV */
+nav{position:fixed;top:0;left:0;width:100%;z-index:1000;background:rgba(4,7,15,.92);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 2rem;height:68px}
+nav::after{content:'';position:absolute;bottom:0;left:0;width:100%;height:2px;background:linear-gradient(90deg,transparent,var(--cyan),var(--r2),var(--cyan),transparent)}
+ 
+.nav-logo{display:flex;align-items:center;gap:.7rem;text-decoration:none}
+.nav-logo-text{font-family:var(--font-title);font-size:1.1rem;font-weight:900;color:var(--white);letter-spacing:3px}
+.nav-logo-text span{color:var(--r2)}
+.nav-logo-badge{font-family:var(--font-mono);font-size:.62rem;letter-spacing:2px;color:var(--cyan);border:1px solid var(--cyan);padding:2px 7px;border-radius:2px}
+ 
+.nav-links{display:flex;gap:0;list-style:none;align-items:center}
+.nav-links>li{position:relative}
+.nav-links>li>a{display:block;padding:.4rem .9rem;font-family:var(--font-body);font-size:.8rem;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:var(--txt);text-decoration:none;transition:color .2s}
+.nav-links>li>a:hover{color:var(--cyan)}
+.dropdown{display:none;position:absolute;top:calc(100% + 4px);left:0;min-width:210px;background:rgba(4,10,22,.98);border:1px solid var(--border);border-top:1px solid var(--cyan);list-style:none;z-index:200;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+.nav-links li:hover>.dropdown{display:block}
+.dropdown li a{display:block;padding:.5rem 1.1rem;font-size:.78rem;letter-spacing:1px;text-transform:uppercase;color:var(--txt);text-decoration:none;border-left:2px solid transparent;transition:background .2s,color .2s,border-color .2s}
+.dropdown li a:hover{background:rgba(0,229,255,.06);color:var(--cyan);border-left-color:var(--cyan)}
+ 
+.lang-switcher{display:flex;align-items:center;gap:2px;border:1px solid var(--border);border-radius:3px;overflow:hidden;margin-left:.8rem}
+.lang-btn{background:none;border:none;cursor:none;font-family:var(--font-mono);font-size:.68rem;letter-spacing:1px;color:var(--txt);padding:.32rem .55rem;transition:background .2s,color .2s}
+.lang-btn.active,.lang-btn:hover{background:var(--cyan);color:var(--bg);font-weight:700}
+ 
+.nav-hamburger{display:none;cursor:none;flex-direction:column;gap:5px}
+.nav-hamburger span{display:block;width:24px;height:1.5px;background:var(--cyan)}
+ 
+/* HERO */
+#hero{min-height:100vh;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;padding-top:68px}
+.hero-bg-geo{position:absolute;inset:0;background:radial-gradient(ellipse 70% 80% at 50% 50%,rgba(0,229,255,.04) 0%,transparent 60%),radial-gradient(ellipse 50% 50% at 15% 80%,rgba(232,0,26,.12) 0%,transparent 60%),radial-gradient(ellipse 40% 40% at 85% 20%,rgba(0,229,255,.06) 0%,transparent 60%)}
+.hero-hexgrid{position:absolute;inset:0;opacity:.055;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='115'%3E%3Cpolygon points='50,5 95,30 95,80 50,105 5,80 5,30' fill='none' stroke='%2300E5FF' stroke-width='0.8'/%3E%3C/svg%3E");background-size:100px 115px}
+.hero-content{position:relative;z-index:2;text-align:center;padding:2rem;animation:heroIn 1s cubic-bezier(.16,1,.3,1) both}
+@keyframes heroIn{from{opacity:0;transform:translateY(40px)}to{opacity:1;transform:none}}
+ 
+.hero-sys{font-family:var(--font-mono);font-size:.7rem;letter-spacing:4px;color:var(--cyan);margin-bottom:1.5rem;display:flex;align-items:center;justify-content:center;gap:.8rem}
+.sys-dot{width:6px;height:6px;border-radius:50%;background:var(--cyan);animation:blink 1.4s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.15}}
+ 
+.hero-title{font-family:var(--font-title);font-size:clamp(2.8rem,8.5vw,8rem);font-weight:900;line-height:.9;color:var(--white);letter-spacing:5px}
+.hero-title .accent{color:var(--r2);text-shadow:0 0 40px var(--r-glow),0 0 80px rgba(232,0,26,.2);display:block}
+.hero-title .sub-line{font-size:clamp(1rem,2.5vw,2rem);font-weight:400;color:var(--cyan);letter-spacing:10px;text-shadow:0 0 20px var(--cyan);display:block;margin:.4rem 0}
+.hero-sub{margin-top:1.6rem;font-size:clamp(.88rem,1.8vw,1.1rem);font-weight:300;color:var(--txt);max-width:560px;margin-inline:auto;line-height:1.85}
+ 
+.hero-stats{display:flex;justify-content:center;margin-top:3rem;border:1px solid var(--border);border-radius:4px;overflow:hidden;max-width:540px;margin-inline:auto}
+.h-stat{flex:1;padding:1rem .5rem;text-align:center;border-right:1px solid var(--border)}
+.h-stat:last-child{border-right:none}
+.h-stat-num{font-family:var(--font-title);font-size:1.7rem;font-weight:900;color:var(--white);display:block;text-shadow:0 0 14px var(--cyan)}
+.h-stat-label{font-family:var(--font-mono);font-size:.55rem;letter-spacing:2px;color:var(--txt);margin-top:.25rem}
+ 
+.hero-buttons{display:flex;gap:1rem;justify-content:center;flex-wrap:wrap;margin-top:2.4rem}
+.btn-primary{display:inline-flex;align-items:center;gap:.5rem;background:linear-gradient(135deg,var(--r),var(--r2));color:var(--white);text-decoration:none;font-family:var(--font-title);font-size:.72rem;font-weight:700;letter-spacing:2px;padding:.8rem 1.8rem;border-radius:2px;box-shadow:0 0 30px var(--r-glow);transition:transform .2s,box-shadow .2s}
+.btn-primary:hover{transform:translateY(-3px);box-shadow:0 0 50px var(--r-glow)}
+.btn-secondary{display:inline-flex;align-items:center;gap:.5rem;border:1px solid var(--cyan);color:var(--cyan);text-decoration:none;font-family:var(--font-title);font-size:.72rem;font-weight:700;letter-spacing:2px;padding:.8rem 1.8rem;border-radius:2px;box-shadow:0 0 16px var(--cyan-glow);transition:transform .2s,background .2s}
+.btn-secondary:hover{background:rgba(0,229,255,.1);transform:translateY(-3px)}
+ 
+.hero-scroll{position:absolute;bottom:2rem;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:.5rem;font-family:var(--font-mono);font-size:.58rem;letter-spacing:3px;color:var(--txt)}
+.scroll-line{width:1px;height:40px;background:linear-gradient(var(--cyan),transparent);animation:sp 2s infinite}
+@keyframes sp{0%,100%{opacity:.3}50%{opacity:1}}
+ 
+/* NEWS TICKER */
+.news-ticker{background:rgba(232,0,26,.1);border-top:1px solid var(--border2);border-bottom:1px solid var(--border2);padding:.7rem 0;overflow:hidden;position:relative;z-index:2}
+.ticker-track{display:flex;gap:4rem;white-space:nowrap;animation:ticker 30s linear infinite}
+.ticker-item{font-family:var(--font-mono);font-size:.76rem;letter-spacing:1.5px;color:var(--txt2);display:inline-flex;align-items:center;gap:.5rem}
+.ticker-item::before{content:'◈';color:var(--r2)}
+@keyframes ticker{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+ 
+/* SECTIONS */
+section{padding:7rem 2rem;position:relative;z-index:1}
+.container{max-width:1160px;margin:0 auto}
+.section-tag{font-family:var(--font-mono);font-size:.62rem;letter-spacing:5px;color:var(--cyan);text-transform:uppercase;margin-bottom:.8rem;display:flex;align-items:center;gap:.7rem}
+.section-tag::before{content:'//';color:var(--r2)}
+.section-title{font-family:var(--font-title);font-size:clamp(1.8rem,4vw,3.2rem);font-weight:900;color:var(--white);line-height:1;letter-spacing:3px}
+.section-title span{color:var(--r2);text-shadow:0 0 20px var(--r-glow)}
+.section-body{margin-top:1.2rem;max-width:600px;font-weight:300;line-height:1.85;font-size:.98rem;color:var(--txt)}
+ 
+/* SPORTS */
+#sports{background:var(--bg2)}
+.sports-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:1px;margin-top:4rem;background:var(--border);border:1px solid var(--border)}
+.sport-card{background:var(--bg2);padding:1.9rem 1.7rem;text-decoration:none;color:inherit;position:relative;overflow:hidden;transition:background .3s;display:block}
+.sport-card::after{content:'';position:absolute;top:0;left:0;width:0;height:2px;background:linear-gradient(90deg,var(--cyan),var(--r2));transition:width .4s}
+.sport-card:hover{background:rgba(0,229,255,.035)}
+.sport-card:hover::after{width:100%}
+.card-icon-wrap{width:44px;height:44px;border:1px solid var(--border);border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:1.4rem;margin-bottom:1.1rem;background:rgba(0,229,255,.03);transition:border-color .3s,box-shadow .3s}
+.sport-card:hover .card-icon-wrap{border-color:var(--cyan);box-shadow:0 0 14px var(--cyan-glow)}
+.card-name{font-family:var(--font-title);font-size:.8rem;font-weight:700;letter-spacing:2px;color:var(--white);margin-bottom:.5rem}
+.card-info{font-size:.83rem;color:var(--txt);line-height:1.65}
+.card-tag{display:inline-block;margin-top:.8rem;font-family:var(--font-mono);font-size:.58rem;letter-spacing:2px;color:var(--cyan);border:1px solid rgba(0,229,255,.25);padding:2px 8px;border-radius:2px}
+ 
+/* TROPHY */
+#trophy{background:var(--bg3)}
+.trophy-layout{display:grid;grid-template-columns:1fr 1fr;gap:5rem;align-items:center}
+.trophy-panel{border:1px solid var(--border2);border-radius:4px;padding:3rem 2.5rem;text-align:center;position:relative;overflow:hidden;background:rgba(232,0,26,.04)}
+.trophy-panel::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 50% 0%,rgba(232,0,26,.2) 0%,transparent 60%)}
+.trophy-panel::after{content:'';position:absolute;top:0;left:10%;right:10%;height:1px;background:linear-gradient(90deg,transparent,var(--r2),transparent)}
+.trophy-glyph{font-size:4.5rem;display:block;animation:tfl 3s ease-in-out infinite}
+@keyframes tfl{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+.trophy-label{font-family:var(--font-title);font-size:1.5rem;color:var(--white);margin-top:1.2rem;line-height:1.2;text-shadow:0 0 20px var(--r-glow)}
+.trophy-year{font-family:var(--font-mono);font-size:.75rem;letter-spacing:3px;color:var(--gold);margin-top:.7rem}
+.trophy-badge{position:absolute;top:1rem;right:1rem;background:var(--gold);color:var(--bg);font-family:var(--font-title);font-size:.62rem;letter-spacing:1px;padding:.3rem .7rem;border-radius:2px;transform:rotate(2deg)}
+ 
+.stats-row{display:grid;grid-template-columns:repeat(3,1fr);gap:1.2rem;margin-top:2.5rem}
+.stat-chip{border:1px solid var(--border);padding:1.2rem;border-radius:3px;text-align:center;background:rgba(0,229,255,.02);transition:border-color .25s,box-shadow .25s}
+.stat-chip:hover{border-color:var(--cyan);box-shadow:0 0 20px var(--cyan-glow)}
+.stat-big{font-family:var(--font-title);font-size:2.2rem;font-weight:900;color:var(--white);display:block;line-height:1;text-shadow:0 0 18px var(--cyan)}
+.stat-lbl{font-family:var(--font-mono);font-size:.55rem;letter-spacing:2.5px;color:var(--txt);margin-top:.3rem;text-transform:uppercase}
+ 
+/* YOUTH */
+#youth{background:var(--bg2)}
+.youth-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:.8rem;margin-top:3rem}
+.youth-card{border:1px solid var(--border);border-radius:3px;padding:1.4rem 1rem;text-align:center;text-decoration:none;transition:border-color .25s,background .25s,transform .25s;background:rgba(0,229,255,.01)}
+.youth-card:hover{border-color:var(--r2);background:rgba(232,0,26,.05);transform:translateY(-4px)}
+.youth-letter{font-family:var(--font-title);font-size:2rem;font-weight:900;color:var(--gold);display:block;text-shadow:0 0 12px var(--gold2)}
+.youth-name{font-family:var(--font-mono);font-size:.62rem;letter-spacing:2px;color:var(--txt);text-transform:uppercase;margin-top:.3rem}
+ 
+/* CONTACT */
+#contact{background:var(--bg)}
+.contact-layout{display:grid;grid-template-columns:1fr 1fr;gap:4rem;margin-top:4rem}
+.contact-blocks{display:flex;flex-direction:column;gap:1rem}
+.contact-card{border:1px solid var(--border);border-radius:4px;padding:1.4rem;display:flex;align-items:flex-start;gap:1.1rem;transition:border-color .25s;background:rgba(0,229,255,.012)}
+.contact-card:hover{border-color:var(--cyan)}
+.c-icon{width:40px;height:40px;border:1px solid var(--border);border-radius:3px;display:flex;align-items:center;justify-content:center;font-size:1.2rem;flex-shrink:0;background:rgba(0,229,255,.05)}
+.c-label{font-family:var(--font-mono);font-size:.58rem;letter-spacing:3px;color:var(--cyan);text-transform:uppercase;margin-bottom:.4rem}
+.c-val{font-size:.9rem;color:var(--txt2);line-height:1.7}
+.c-val a{color:var(--txt2);text-decoration:none;transition:color .2s}
+.c-val a:hover{color:var(--cyan)}
+.map-area{border:1px solid var(--border);border-radius:4px;min-height:270px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1rem;padding:2rem;text-align:center;background:var(--bg3);position:relative}
+.map-area::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 50% 50%,rgba(0,229,255,.04) 0%,transparent 70%)}
+.map-icon{font-size:2.8rem;position:relative}
+.map-txt{font-size:.88rem;color:var(--txt);line-height:1.7;position:relative}
+.map-btn{margin-top:.4rem;display:inline-block;background:rgba(0,229,255,.08);border:1px solid var(--cyan);color:var(--cyan);font-family:var(--font-title);font-size:.68rem;letter-spacing:2px;padding:.55rem 1.3rem;border-radius:2px;text-decoration:none;transition:background .2s;position:relative}
+.map-btn:hover{background:rgba(0,229,255,.18)}
+ 
+/* FOOTER */
+footer{background:#020509;border-top:1px solid var(--border);padding:4rem 2rem 2rem;position:relative}
+footer::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--cyan),var(--r2),transparent)}
+.footer-grid{max-width:1160px;margin:0 auto;display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:3rem}
+.footer-brand-name{font-family:var(--font-title);font-size:1.4rem;font-weight:900;color:var(--white);letter-spacing:3px}
+.footer-brand-name span{color:var(--r2)}
+.footer-tagline{font-family:var(--font-mono);font-size:.62rem;letter-spacing:1.5px;color:var(--txt);margin-top:.6rem;line-height:1.9}
+.footer-url{display:inline-block;margin-top:1rem;font-family:var(--font-mono);font-size:.7rem;letter-spacing:2px;color:var(--cyan);border:1px solid rgba(0,229,255,.3);padding:.3rem .8rem;border-radius:2px;text-decoration:none}
+.footer-col h5{font-family:var(--font-mono);font-size:.6rem;letter-spacing:3px;text-transform:uppercase;color:var(--gold);margin-bottom:1rem}
+.footer-col a{display:block;font-size:.82rem;color:var(--txt);text-decoration:none;margin-bottom:.45rem;transition:color .2s,padding-left .2s}
+.footer-col a:hover{color:var(--cyan);padding-left:6px}
+.footer-bottom{max-width:1160px;margin:2.5rem auto 0;padding-top:1.5rem;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem;font-family:var(--font-mono);font-size:.6rem;letter-spacing:1px;color:#3a4d66}
+.footer-bottom a{color:#3a4d66;text-decoration:none}
+.footer-bottom a:hover{color:var(--txt)}
+ 
+/* COOKIE */
+#cookie{position:fixed;bottom:0;left:0;width:100%;z-index:2000;background:rgba(4,10,22,.97);border-top:1px solid var(--border);padding:1.2rem 2rem;display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap;box-shadow:0 -10px 40px rgba(0,0,0,.5)}
+#cookie p{font-size:.8rem;color:var(--txt);max-width:700px}
+#cookie a{color:var(--cyan)}
+#cookie button{background:linear-gradient(135deg,var(--r),var(--r2));border:none;color:var(--white);cursor:none;font-family:var(--font-title);font-size:.7rem;letter-spacing:2px;padding:.62rem 1.5rem;border-radius:2px;flex-shrink:0;transition:opacity .2s,transform .2s}
+#cookie button:hover{opacity:.85;transform:translateY(-1px)}
+ 
+/* REVEAL */
+.reveal{opacity:0;transform:translateY(24px);transition:opacity .7s ease,transform .7s ease}
+.reveal.vis{opacity:1;transform:none}
+ 
+/* MOBILE */
+@media(max-width:960px){
+  .nav-links{display:none;flex-direction:column;position:absolute;top:68px;left:0;width:100%;background:rgba(4,7,15,.98);padding:1rem 0;border-bottom:1px solid var(--border)}
+  .nav-links.open{display:flex}
+  .nav-hamburger{display:flex}
+  .trophy-layout,.contact-layout{grid-template-columns:1fr}
+  .footer-grid{grid-template-columns:1fr 1fr;gap:2rem}
+}
+@media(max-width:600px){
+  .stats-row{grid-template-columns:1fr 1fr}
+  .footer-grid{grid-template-columns:1fr}
+  body{cursor:auto}
+  .cursor-ring,.cursor-dot{display:none}
+}
+</style>
+</head>
+<body>
+ 
+<canvas id="particles"></canvas>
+<div class="cursor-ring" id="ring"></div>
+<div class="cursor-dot" id="dot"></div>
+ 
+<!-- NAV -->
+<nav>
+  <a href="#hero" class="nav-logo">
+    <div class="nav-logo-text">DJK <span>WESTWACHT</span></div>
+    <div class="nav-logo-badge">EST.1908</div>
+  </a>
+  <ul class="nav-links" id="navLinks">
+    <li><a href="#hero" data-i18n="nav_home">Home</a></li>
+    <li>
+      <a href="#about" data-i18n="nav_about">Über uns ▾</a>
+      <ul class="dropdown">
+        <li><a href="#about" data-i18n="nav_about">Über uns</a></li>
+        <li><a href="#" data-i18n="nav_gallery">Galerie</a></li>
+      </ul>
+    </li>
+    <li><a href="#" data-i18n="nav_news">News</a></li>
+    <li>
+      <a href="#sports" data-i18n="nav_sports">Sportarten ▾</a>
+      <ul class="dropdown">
+        <li><a href="#sports">Ultimate Frisbee</a></li>
+        <li><a href="#sports">Disc Golf</a></li>
+        <li><a href="#sports" data-i18n="nav_football">Fussball</a></li>
+        <li><a href="#sports" data-i18n="nav_health">Gesundheitssport</a></li>
+        <li><a href="#sports">Tischtennis</a></li>
+        <li><a href="#sports">Volleyball</a></li>
+        <li><a href="#sports">Walking</a></li>
+      </ul>
+    </li>
+    <li><a href="#youth" data-i18n="nav_youth">Jugend</a></li>
+    <li><a href="#contact" data-i18n="nav_contact">Kontakt</a></li>
+    <div class="lang-switcher">
+      <button class="lang-btn active" onclick="setLang('de')">DE</button>
+      <button class="lang-btn" onclick="setLang('en')">EN</button>
+      <button class="lang-btn" onclick="setLang('fr')">FR</button>
+      <button class="lang-btn" onclick="setLang('es')">ES</button>
+    </div>
+  </ul>
+  <div class="nav-hamburger" id="hamburger" onclick="toggleNav()">
+    <span></span><span></span><span></span>
+  </div>
+</nav>
+ 
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-bg-geo"></div>
+  <div class="hero-hexgrid"></div>
+  <div class="hero-content">
+    <div class="hero-sys">
+      <span class="sys-dot"></span>
+      <span data-i18n="hero_sys">SYSTEM ONLINE · AACHEN · SEIT 1908</span>
+      <span class="sys-dot" style="animation-delay:.7s"></span>
+    </div>
+    <h1 class="hero-title">
+      DJK<br>
+      <span class="accent">WESTWACHT</span>
+      <span class="sub-line">AACHEN 08</span>
+    </h1>
+    <p class="hero-sub" data-i18n="hero_sub">Ihr Mehrspartenverein in Aachen. Für Jung und Alt — mit Spaß und Freude durch den Sport seit über 100 Jahren.</p>
+    <div class="hero-stats">
+      <div class="h-stat"><span class="h-stat-num">1908</span><div class="h-stat-label" data-i18n="stat_founded">Gegründet</div></div>
+      <div class="h-stat"><span class="h-stat-num">10+</span><div class="h-stat-label" data-i18n="stat_sports">Sportarten</div></div>
+      <div class="h-stat"><span class="h-stat-num">🏆</span><div class="h-stat-label" data-i18n="stat_champ">DE Meister</div></div>
+      <div class="h-stat"><span class="h-stat-num">∞</span><div class="h-stat-label" data-i18n="stat_fun">Spaß</div></div>
+    </div>
+    <div class="hero-buttons">
+      <a href="https://www.fussball.de/verein/westwacht-aachen-mittelrhein/-/id/00ES8GN92C0000AFVV0AG08LVUPGND5I#!" target="_blank" class="btn-primary" data-i18n="btn_schedule">⚽ Spielplan ansehen</a>
+      <a href="#contact" class="btn-secondary" data-i18n="btn_join">◈ Mitglied werden</a>
+    </div>
+  </div>
+  <div class="hero-scroll">
+    <span data-i18n="scroll">SCROLLEN</span>
+    <div class="scroll-line"></div>
+  </div>
+</section>
+ 
+<!-- NEWS TICKER -->
+<div class="news-ticker">
+  <div class="ticker-track">
+    <span class="ticker-item" data-i18n="tick1">U14 Frizzly Bears — Deutscher Jugendmeister Ultimate Frisbee</span>
+    <span class="ticker-item" data-i18n="tick2">Fairstes Team des Turniers 2024</span>
+    <span class="ticker-item" data-i18n="tick3">40 Spieler:innen · 4 Divisionen</span>
+    <span class="ticker-item" data-i18n="tick4">DJK Westwacht 08 Aachen — #1 Verein Deutschlands</span>
+    <span class="ticker-item" data-i18n="tick1">U14 Frizzly Bears — Deutscher Jugendmeister Ultimate Frisbee</span>
+    <span class="ticker-item" data-i18n="tick2">Fairstes Team des Turniers 2024</span>
+    <span class="ticker-item" data-i18n="tick3">40 Spieler:innen · 4 Divisionen</span>
+    <span class="ticker-item" data-i18n="tick4">DJK Westwacht 08 Aachen — #1 Verein Deutschlands</span>
+  </div>
+</div>
+ 
+<!-- ABOUT -->
+<section id="about">
+  <div class="container reveal">
+    <p class="section-tag" data-i18n="about_tag">Über den Verein</p>
+    <h2 class="section-title" data-i18n="about_title">Herzlich <span>Willkommen</span></h2>
+    <p class="section-body" data-i18n="about_body">Bei der DJK Westwacht 08 Aachen e.V. — Ihrem Mehrspartenverein in Aachen. Egal ob 8 oder 80, ob mit Ball oder ohne, die Westwacht kann Ihnen etwas bieten. Schauen Sie sich auf unserer Seite um und finden Sie den Sport, den Sie suchen.</p>
+  </div>
+</section>
+ 
+<!-- SPORTS -->
+<section id="sports">
+  <div class="container">
+    <div class="reveal">
+      <p class="section-tag" data-i18n="sports_tag">Sportangebote</p>
+      <h2 class="section-title" data-i18n="sports_title">Sport für <span>Alle</span></h2>
+    </div>
+    <div class="sports-grid reveal">
+      <a class="sport-card" href="#"><div class="card-icon-wrap">⚽</div><div class="card-name" data-i18n="s1">Fussball Herren</div><div class="card-info" data-i18n="s1d">1. und 2. Mannschaft · Regelmäßige Spiele und Trainingspläne.</div><span class="card-tag" data-i18n="stag_active">AKTIV</span></a>
+      <a class="sport-card" href="#"><div class="card-icon-wrap">👩</div><div class="card-name" data-i18n="s2">Fussball Damen</div><div class="card-info" data-i18n="s2d">Aktiver Frauenfussball — immer auf der Suche nach neuen Spielerinnen.</div><span class="card-tag" data-i18n="stag_active">AKTIV</span></a>
+      <a class="sport-card" href="#"><div class="card-icon-wrap">🥏</div><div class="card-name" data-i18n="s3">Ultimate Frisbee</div><div class="card-info" data-i18n="s3d">Leistungsstützpunkt · Die Frizzly Bears sind deutschlandweit bekannt.</div><span class="card-tag" data-i18n="stag_champ">🏆 MEISTER</span></a>
+      <a class="sport-card" href="#"><div class="card-icon-wrap">🎯</div><div class="card-name" data-i18n="s4">Frisbee Disc Golf</div><div class="card-info" data-i18n="s4d">Spaß für die ganze Familie mit Disc Golf im Freien.</div><span class="card-tag" data-i18n="stag_fam">FAMILIE</span></a>
+      <a class="sport-card" href="#"><div class="card-icon-wrap">🏓</div><div class="card-name" data-i18n="s5">Tischtennis</div><div class="card-info" data-i18n="s5d">Schnell und präzise — Tischtennis für alle Altersgruppen.</div><span class="card-tag" data-i18n="stag_all">ALLE ALTER</span></a>
+      <a class="sport-card" href="#"><div class="card-icon-wrap">🏐</div><div class="card-name" data-i18n="s6">Volleyball</div><div class="card-info" data-i18n="s6d">Teamgeist und Dynamik — Volleyball bei der Westwacht.</div><span class="card-tag" data-i18n="stag_team">TEAM</span></a>
+      <a class="sport-card" href="#"><div class="card-icon-wrap">🚶</div><div class="card-name" data-i18n="s7">Walking</div><div class="card-info" data-i18n="s7d">Gesund in Bewegung — für Einsteiger und Fortgeschrittene.</div><span class="card-tag" data-i18n="stag_health">GESUNDHEIT</span></a>
+      <a class="sport-card" href="#"><div class="card-icon-wrap">💪</div><div class="card-name" data-i18n="s8">Gesundheitssport</div><div class="card-info" data-i18n="s8d">Mutter-Kind-Turnen, Elternturnen und allgemeines Fitness.</div><span class="card-tag" data-i18n="stag_wellness">WELLNESS</span></a>
+      <a class="sport-card" href="#"><div class="card-icon-wrap">⚽</div><div class="card-name" data-i18n="s9">Bunte-Liga</div><div class="card-info" data-i18n="s9d">Freizeitsport und Spaß im Rahmen der Bunten-Liga Fussball.</div><span class="card-tag" data-i18n="stag_leisure">FREIZEIT</span></a>
+    </div>
+  </div>
+</section>
+ 
+<!-- TROPHY -->
+<section id="trophy">
+  <div class="container">
+    <div class="trophy-layout">
+      <div class="reveal">
+        <div class="trophy-panel">
+          <span class="trophy-glyph">🏆</span>
+          <div class="trophy-label" data-i18n="tro_title">Deutscher Jugendmeister<br>Ultimate Frisbee</div>
+          <div class="trophy-year">▸ FRIZZLY BEARS U14 · 2024</div>
+          <div class="trophy-badge" data-i18n="tro_badge">Fairstes Team</div>
+        </div>
+      </div>
+      <div class="reveal">
+        <p class="section-tag" data-i18n="tro_tag">Erfolg</p>
+        <h2 class="section-title" data-i18n="tro_head">National an der <span>Spitze</span></h2>
+        <p class="section-body" data-i18n="tro_body">Mit 4 Mannschaften in den Divisionen U14, U17 und U20 und insgesamt 40 Spielerinnen und Spielern war die DJK Westwacht 08 Aachen der am stärksten vertretene Verein Deutschlands.</p>
+        <div class="stats-row">
+          <div class="stat-chip"><span class="stat-big">4</span><div class="stat-lbl" data-i18n="stat_teams">Mannschaften</div></div>
+          <div class="stat-chip"><span class="stat-big">40</span><div class="stat-lbl" data-i18n="stat_players">Spieler:innen</div></div>
+          <div class="stat-chip"><span class="stat-big">#1</span><div class="stat-lbl" data-i18n="stat_nation">Deutschland</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+ 
+<!-- YOUTH -->
+<section id="youth">
+  <div class="container">
+    <div class="reveal">
+      <p class="section-tag" data-i18n="youth_tag">Nachwuchs</p>
+      <h2 class="section-title" data-i18n="youth_title">Fussball <span>Jugendsport</span></h2>
+      <p class="section-body" data-i18n="youth_body">Von den Kleinsten bis zu den Junioren — für jeden Jahrgang das passende Angebot.</p>
+    </div>
+    <div class="youth-grid reveal">
+      <a class="youth-card" href="#"><span class="youth-letter">A</span><span class="youth-name">A-Jugend</span></a>
+      <a class="youth-card" href="#"><span class="youth-letter">B</span><span class="youth-name">B-Jugend</span></a>
+      <a class="youth-card" href="#"><span class="youth-letter">C</span><span class="youth-name">C-Jugend</span></a>
+      <a class="youth-card" href="#"><span class="youth-letter">D</span><span class="youth-name">D-Jugend</span></a>
+      <a class="youth-card" href="#"><span class="youth-letter">E</span><span class="youth-name">E1-Jugend</span></a>
+      <a class="youth-card" href="#"><span class="youth-letter">F</span><span class="youth-name">F1-Jugend</span></a>
+      <a class="youth-card" href="#"><span class="youth-letter">G</span><span class="youth-name">G1-Jugend</span></a>
+      <a class="youth-card" href="#"><span class="youth-letter">♀</span><span class="youth-name" data-i18n="ygirl1">Mädchen 1</span></a>
+      <a class="youth-card" href="#"><span class="youth-letter">♀</span><span class="youth-name" data-i18n="ygirl2">Mädchen 2</span></a>
+    </div>
+  </div>
+</section>
+ 
+<!-- CONTACT -->
+<section id="contact">
+  <div class="container">
+    <div class="reveal">
+      <p class="section-tag" data-i18n="con_tag">Kontakt</p>
+      <h2 class="section-title" data-i18n="con_title">So erreichen <span>Sie uns</span></h2>
+    </div>
+    <div class="contact-layout">
+      <div class="contact-blocks reveal">
+        <div class="contact-card"><div class="c-icon">📍</div><div><div class="c-label" data-i18n="con_addr_lbl">Adresse</div><div class="c-val">Eberburgweg 19<br>52076 Aachen, Germany</div></div></div>
+        <div class="contact-card"><div class="c-icon">✉️</div><div><div class="c-label" data-i18n="con_email_lbl">E-Mail</div><div class="c-val"><a href="mailto:westwacht@westwacht.de">westwacht@westwacht.de</a></div></div></div>
+        <div class="contact-card"><div class="c-icon">🌐</div><div><div class="c-label" data-i18n="con_web_lbl">Website</div><div class="c-val"><a href="https://westwacht.de" target="_blank">westwacht.de</a></div></div></div>
+      </div>
+      <div class="map-area reveal">
+        <span class="map-icon">📡</span>
+        <div class="map-txt">Eberburgweg 19<br>52076 Aachen, Deutschland</div>
+        <a class="map-btn" href="https://www.google.com/maps/search/Eberburgweg+19,+52076+Aachen" target="_blank" data-i18n="con_map">Auf Karte öffnen</a>
+      </div>
+    </div>
+  </div>
+</section>
+ 
+<!-- FOOTER -->
+<footer>
+  <div class="footer-grid">
+    <div>
+      <div class="footer-brand-name">DJK <span>WESTWACHT</span> 08</div>
+      <div class="footer-tagline" data-i18n="foot_tag">Ihr Sportverein in Aachen · Seit 1908<br>Eberburgweg 19, 52076 Aachen</div>
+      <a class="footer-url" href="https://westwacht.de">westwacht.de</a>
+    </div>
+    <div class="footer-col">
+      <h5 data-i18n="foot_sports">Sportarten</h5>
+      <a href="#" data-i18n="s1">Fussball Herren</a>
+      <a href="#" data-i18n="s2">Fussball Damen</a>
+      <a href="#">Ultimate Frisbee</a>
+      <a href="#">Disc Golf</a>
+      <a href="#">Tischtennis</a>
+      <a href="#">Volleyball</a>
+    </div>
+    <div class="footer-col">
+      <h5 data-i18n="foot_club">Verein</h5>
+      <a href="#about" data-i18n="nav_about">Über uns</a>
+      <a href="#" data-i18n="nav_news">News</a>
+      <a href="#" data-i18n="nav_gallery">Galerie</a>
+      <a href="#" data-i18n="foot_venues">Sportstätten</a>
+      <a href="#" data-i18n="foot_archive">Archiv</a>
+    </div>
+    <div class="footer-col">
+      <h5 data-i18n="foot_legal">Rechtliches</h5>
+      <a href="#" data-i18n="foot_imprint">Impressum</a>
+      <a href="#" data-i18n="foot_privacy">Datenschutz</a>
+      <a href="#contact" data-i18n="nav_contact">Kontakt</a>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span data-i18n="foot_copy">© 2024 DJK Westwacht 08 Aachen e.V. — Alle Rechte vorbehalten.</span>
+    <span><a href="#" data-i18n="foot_imprint">Impressum</a> · <a href="#" data-i18n="foot_privacy">Datenschutz</a></span>
+  </div>
+</footer>
+ 
+<!-- COOKIE -->
+<div id="cookie">
+  <p data-i18n="cookie_txt">Diese Webseite verwendet Cookies für ein optimales Erlebnis. <a href="#">Mehr Infos</a></p>
+  <button onclick="document.getElementById('cookie').style.display='none'" data-i18n="cookie_btn">Akzeptieren</button>
+</div>
+ 
+<script>
+// ══ i18n ═══════════════════════════════════════════════════
+const T={
+  de:{nav_home:'Home',nav_about:'Über uns',nav_gallery:'Galerie',nav_news:'News',nav_sports:'Sportarten',nav_football:'Fussball',nav_health:'Gesundheitssport',nav_youth:'Jugend',nav_contact:'Kontakt',hero_sys:'SYSTEM ONLINE · AACHEN · SEIT 1908',hero_sub:'Ihr Mehrspartenverein in Aachen. Für Jung und Alt — mit Spaß und Freude durch den Sport seit über 100 Jahren.',stat_founded:'Gegründet',stat_sports:'Sportarten',stat_champ:'DE Meister',stat_fun:'Spaß',btn_schedule:'⚽ Spielplan ansehen',btn_join:'◈ Mitglied werden',scroll:'SCROLLEN',tick1:'U14 Frizzly Bears — Deutscher Jugendmeister Ultimate Frisbee',tick2:'Fairstes Team des Turniers 2024',tick3:'40 Spieler:innen · 4 Divisionen',tick4:'DJK Westwacht 08 Aachen — #1 Verein Deutschlands',about_tag:'Über den Verein',about_title:'Herzlich <span>Willkommen</span>',about_body:'Bei der DJK Westwacht 08 Aachen e.V. — Ihrem Mehrspartenverein in Aachen. Egal ob 8 oder 80, ob mit Ball oder ohne, die Westwacht kann Ihnen etwas bieten.',sports_tag:'Sportangebote',sports_title:'Sport für <span>Alle</span>',s1:'Fussball Herren',s1d:'1. und 2. Mannschaft · Regelmäßige Spiele und Trainingspläne.',s2:'Fussball Damen',s2d:'Aktiver Frauenfussball — immer auf der Suche nach neuen Spielerinnen.',s3:'Ultimate Frisbee',s3d:'Leistungsstützpunkt · Die Frizzly Bears sind deutschlandweit bekannt.',s4:'Frisbee Disc Golf',s4d:'Spaß für die ganze Familie mit Disc Golf im Freien.',s5:'Tischtennis',s5d:'Schnell und präzise — Tischtennis für alle Altersgruppen.',s6:'Volleyball',s6d:'Teamgeist und Dynamik — Volleyball bei der Westwacht.',s7:'Walking',s7d:'Gesund in Bewegung — für Einsteiger und Fortgeschrittene.',s8:'Gesundheitssport',s8d:'Mutter-Kind-Turnen, Elternturnen und allgemeines Fitness.',s9:'Bunte-Liga',s9d:'Freizeitsport und Spaß im Rahmen der Bunten-Liga Fussball.',stag_active:'AKTIV',stag_champ:'🏆 MEISTER',stag_fam:'FAMILIE',stag_all:'ALLE ALTER',stag_team:'TEAM',stag_health:'GESUNDHEIT',stag_wellness:'WELLNESS',stag_leisure:'FREIZEIT',tro_tag:'Erfolg',tro_head:'National an der <span>Spitze</span>',tro_badge:'Fairstes Team',tro_title:'Deutscher Jugendmeister<br>Ultimate Frisbee',tro_body:'Mit 4 Mannschaften in den Divisionen U14, U17 und U20 und insgesamt 40 Spielerinnen und Spielern war die DJK Westwacht 08 Aachen der am stärksten vertretene Verein Deutschlands.',stat_teams:'Mannschaften',stat_players:'Spieler:innen',stat_nation:'Deutschland',youth_tag:'Nachwuchs',youth_title:'Fussball <span>Jugendsport</span>',youth_body:'Von den Kleinsten bis zu den Junioren — für jeden Jahrgang das passende Angebot.',ygirl1:'Mädchen 1',ygirl2:'Mädchen 2',con_tag:'Kontakt',con_title:'So erreichen <span>Sie uns</span>',con_addr_lbl:'Adresse',con_email_lbl:'E-Mail',con_web_lbl:'Website',con_map:'Auf Karte öffnen',foot_tag:'Ihr Sportverein in Aachen · Seit 1908<br>Eberburgweg 19, 52076 Aachen',foot_sports:'Sportarten',foot_club:'Verein',foot_legal:'Rechtliches',foot_venues:'Sportstätten',foot_archive:'Archiv',foot_imprint:'Impressum',foot_privacy:'Datenschutz',foot_copy:'© 2024 DJK Westwacht 08 Aachen e.V. — Alle Rechte vorbehalten.',cookie_txt:'Diese Webseite verwendet Cookies für ein optimales Erlebnis. <a href="#">Mehr Infos</a>',cookie_btn:'Akzeptieren'},
+  en:{nav_home:'Home',nav_about:'About Us',nav_gallery:'Gallery',nav_news:'News',nav_sports:'Sports',nav_football:'Football',nav_health:'Health Sports',nav_youth:'Youth',nav_contact:'Contact',hero_sys:'SYSTEM ONLINE · AACHEN · SINCE 1908',hero_sub:'Your multi-sports club in Aachen. For young and old — spreading joy through sport for over 100 years.',stat_founded:'Founded',stat_sports:'Sports',stat_champ:'DE Champion',stat_fun:'Fun',btn_schedule:'⚽ View Schedule',btn_join:'◈ Become a Member',scroll:'SCROLL',tick1:'U14 Frizzly Bears — German Youth Champions in Ultimate Frisbee',tick2:'Fairest Team of the Tournament 2024',tick3:'40 Players · 4 Divisions',tick4:'DJK Westwacht 08 Aachen — #1 Club in Germany',about_tag:'About the Club',about_title:'<span>Welcome</span>',about_body:'DJK Westwacht 08 Aachen e.V. — your multi-sports club in Aachen. Whether you\'re 8 or 80, with or without a ball, Westwacht has something for you.',sports_tag:'Sports Offers',sports_title:'Sport for <span>Everyone</span>',s1:'Men\'s Football',s1d:'1st and 2nd team · Regular matches and training schedules.',s2:'Women\'s Football',s2d:'Active women\'s football — always looking for new players.',s3:'Ultimate Frisbee',s3d:'Performance center · The Frizzly Bears are renowned nationwide.',s4:'Frisbee Disc Golf',s4d:'Fun for the whole family with disc golf outdoors.',s5:'Table Tennis',s5d:'Fast and precise — table tennis for all age groups.',s6:'Volleyball',s6d:'Team spirit and dynamics — volleyball at Westwacht.',s7:'Walking',s7d:'Stay active and healthy — for beginners and experienced walkers.',s8:'Health Sports',s8d:'Mother-child gymnastics, parent gymnastics, and fitness.',s9:'Casual League',s9d:'Recreational sport in the Bunte-Liga football league.',stag_active:'ACTIVE',stag_champ:'🏆 CHAMPION',stag_fam:'FAMILY',stag_all:'ALL AGES',stag_team:'TEAM',stag_health:'HEALTH',stag_wellness:'WELLNESS',stag_leisure:'LEISURE',tro_tag:'Achievement',tro_head:'Top of the <span>Nation</span>',tro_badge:'Fairest Team',tro_title:'German Youth Champion<br>Ultimate Frisbee',tro_body:'With 4 teams in the U14, U17, and U20 divisions and 40 players total, DJK Westwacht 08 Aachen was the most represented club in all of Germany.',stat_teams:'Teams',stat_players:'Players',stat_nation:'Germany',youth_tag:'Youth',youth_title:'Youth <span>Football</span>',youth_body:'From the youngest to the juniors — the right program for every age group.',ygirl1:'Girls 1',ygirl2:'Girls 2',con_tag:'Contact',con_title:'How to <span>reach us</span>',con_addr_lbl:'Address',con_email_lbl:'Email',con_web_lbl:'Website',con_map:'Open on Map',foot_tag:'Your Sports Club in Aachen · Since 1908<br>Eberburgweg 19, 52076 Aachen',foot_sports:'Sports',foot_club:'Club',foot_legal:'Legal',foot_venues:'Venues',foot_archive:'Archive',foot_imprint:'Imprint',foot_privacy:'Privacy Policy',foot_copy:'© 2024 DJK Westwacht 08 Aachen e.V. — All rights reserved.',cookie_txt:'This website uses cookies to provide the best experience. <a href="#">More Info</a>',cookie_btn:'Accept'},
+  fr:{nav_home:'Accueil',nav_about:'À propos',nav_gallery:'Galerie',nav_news:'Actualités',nav_sports:'Sports',nav_football:'Football',nav_health:'Sport Santé',nav_youth:'Jeunesse',nav_contact:'Contact',hero_sys:'SYSTÈME EN LIGNE · AACHEN · DEPUIS 1908',hero_sub:'Votre club multisports à Aix-la-Chapelle. Pour les jeunes et les moins jeunes — le sport avec plaisir depuis plus de 100 ans.',stat_founded:'Fondé',stat_sports:'Sports',stat_champ:'Champion DE',stat_fun:'Plaisir',btn_schedule:'⚽ Voir le Calendrier',btn_join:'◈ Devenir Membre',scroll:'DÉFILER',tick1:'U14 Frizzly Bears — Champions d\'Allemagne de jeunes en Ultimate Frisbee',tick2:'Équipe la plus fair-play du tournoi 2024',tick3:'40 Joueur·euses · 4 Divisions',tick4:'DJK Westwacht 08 Aachen — Club #1 en Allemagne',about_tag:'Le Club',about_title:'<span>Bienvenue</span>',about_body:'DJK Westwacht 08 Aachen e.V. — votre club multisports à Aix-la-Chapelle. Que vous ayez 8 ou 80 ans, avec ou sans ballon, la Westwacht a quelque chose à vous offrir.',sports_tag:'Nos Offres',sports_title:'Sport pour <span>Tous</span>',s1:'Football Hommes',s1d:'1re et 2e équipes · Matchs réguliers et programmes d\'entraînement.',s2:'Football Femmes',s2d:'Football féminin actif — toujours à la recherche de nouvelles joueuses.',s3:'Ultimate Frisbee',s3d:'Centre de performance · Les Frizzly Bears sont reconnus dans toute l\'Allemagne.',s4:'Disc Golf Frisbee',s4d:'Du plaisir pour toute la famille avec le disc golf en plein air.',s5:'Tennis de Table',s5d:'Rapide et précis — tennis de table pour tous les âges.',s6:'Volleyball',s6d:'Esprit d\'équipe et dynamisme — volleyball à la Westwacht.',s7:'Marche',s7d:'Rester actif et en bonne santé — pour débutants et confirmés.',s8:'Sport Santé',s8d:'Gym parents-enfants, parents et fitness général.',s9:'Ligue Conviviale',s9d:'Sport récréatif et plaisir dans la ligue de football Bunte-Liga.',stag_active:'ACTIF',stag_champ:'🏆 CHAMPION',stag_fam:'FAMILLE',stag_all:'TOUS ÂGES',stag_team:'ÉQUIPE',stag_health:'SANTÉ',stag_wellness:'BIEN-ÊTRE',stag_leisure:'LOISIRS',tro_tag:'Succès',tro_head:'Au sommet de la <span>nation</span>',tro_badge:'Équipe la + Fair',tro_title:'Champion national jeunes<br>Ultimate Frisbee',tro_body:'Avec 4 équipes dans les divisions U14, U17 et U20 et 40 joueur·euses au total, la DJK Westwacht 08 Aachen était le club le plus représenté d\'Allemagne.',stat_teams:'Équipes',stat_players:'Joueur·euses',stat_nation:'Allemagne',youth_tag:'Jeunesse',youth_title:'Football <span>Jeunes</span>',youth_body:'Des plus petits aux juniors — le bon programme pour chaque tranche d\'âge.',ygirl1:'Filles 1',ygirl2:'Filles 2',con_tag:'Contact',con_title:'Nous <span>contacter</span>',con_addr_lbl:'Adresse',con_email_lbl:'E-mail',con_web_lbl:'Site Web',con_map:'Ouvrir la carte',foot_tag:'Votre club sportif à Aix-la-Chapelle · Depuis 1908<br>Eberburgweg 19, 52076 Aachen',foot_sports:'Sports',foot_club:'Club',foot_legal:'Légal',foot_venues:'Sites sportifs',foot_archive:'Archives',foot_imprint:'Mentions légales',foot_privacy:'Confidentialité',foot_copy:'© 2024 DJK Westwacht 08 Aachen e.V. — Tous droits réservés.',cookie_txt:'Ce site utilise des cookies pour vous offrir la meilleure expérience. <a href="#">En savoir plus</a>',cookie_btn:'Accepter'},
+  es:{nav_home:'Inicio',nav_about:'Sobre nosotros',nav_gallery:'Galería',nav_news:'Noticias',nav_sports:'Deportes',nav_football:'Fútbol',nav_health:'Deporte Salud',nav_youth:'Juvenil',nav_contact:'Contacto',hero_sys:'SISTEMA EN LÍNEA · AACHEN · DESDE 1908',hero_sub:'Tu club multideportivo en Aquisgrán. Para jóvenes y mayores — difundiendo alegría a través del deporte desde hace más de 100 años.',stat_founded:'Fundado',stat_sports:'Deportes',stat_champ:'Campeón DE',stat_fun:'Diversión',btn_schedule:'⚽ Ver Calendario',btn_join:'◈ Hacerse Socio',scroll:'DESPLAZAR',tick1:'U14 Frizzly Bears — Campeones juveniles de Alemania en Ultimate Frisbee',tick2:'Equipo más fair-play del torneo 2024',tick3:'40 Jugadores/as · 4 Divisiones',tick4:'DJK Westwacht 08 Aachen — Club #1 de Alemania',about_tag:'El Club',about_title:'<span>Bienvenidos</span>',about_body:'DJK Westwacht 08 Aachen e.V. — su club multideportivo en Aquisgrán. Ya tenga 8 u 80 años, con o sin balón, la Westwacht tiene algo que ofrecerle.',sports_tag:'Nuestra Oferta',sports_title:'Deporte para <span>Todos</span>',s1:'Fútbol Masculino',s1d:'1.° y 2.° equipo · Partidos regulares y planes de entrenamiento.',s2:'Fútbol Femenino',s2d:'Fútbol femenino activo — siempre buscando nuevas jugadoras.',s3:'Ultimate Frisbee',s3d:'Centro de rendimiento · Los Frizzly Bears son reconocidos en toda Alemania.',s4:'Disc Golf Frisbee',s4d:'Diversión para toda la familia con el disc golf al aire libre.',s5:'Tenis de Mesa',s5d:'Rápido y preciso — tenis de mesa para todas las edades.',s6:'Voleibol',s6d:'Espíritu de equipo y dinamismo — voleibol en la Westwacht.',s7:'Marcha',s7d:'Mantenerse activo y saludable — para principiantes y avanzados.',s8:'Deporte Salud',s8d:'Gimnasia madre-hijo, padres y fitness general.',s9:'Liga Recreativa',s9d:'Deporte recreativo y diversión en la liga de fútbol Bunte-Liga.',stag_active:'ACTIVO',stag_champ:'🏆 CAMPEÓN',stag_fam:'FAMILIA',stag_all:'TODAS EDADES',stag_team:'EQUIPO',stag_health:'SALUD',stag_wellness:'BIENESTAR',stag_leisure:'OCIO',tro_tag:'Logros',tro_head:'En la cima de la <span>nación</span>',tro_badge:'Equipo más Fair',tro_title:'Campeón juvenil nacional<br>Ultimate Frisbee',tro_body:'Con 4 equipos en las divisiones U14, U17 y U20 y un total de 40 jugadores/as, la DJK Westwacht 08 Aachen fue el club más representado de Alemania.',stat_teams:'Equipos',stat_players:'Jugadores/as',stat_nation:'Alemania',youth_tag:'Juvenil',youth_title:'Fútbol <span>Juvenil</span>',youth_body:'Desde los más pequeños hasta los júniors — el programa adecuado para cada grupo de edad.',ygirl1:'Chicas 1',ygirl2:'Chicas 2',con_tag:'Contacto',con_title:'Cómo <span>contactarnos</span>',con_addr_lbl:'Dirección',con_email_lbl:'Correo',con_web_lbl:'Sitio Web',con_map:'Abrir en mapa',foot_tag:'Tu club deportivo en Aquisgrán · Desde 1908<br>Eberburgweg 19, 52076 Aachen',foot_sports:'Deportes',foot_club:'Club',foot_legal:'Legal',foot_venues:'Instalaciones',foot_archive:'Archivo',foot_imprint:'Aviso legal',foot_privacy:'Privacidad',foot_copy:'© 2024 DJK Westwacht 08 Aachen e.V. — Todos los derechos reservados.',cookie_txt:'Este sitio usa cookies para ofrecerte la mejor experiencia. <a href="#">Más info</a>',cookie_btn:'Aceptar'}
+};
+ 
+let lang='de';
+function setLang(l){
+  lang=l;
+  document.querySelectorAll('.lang-btn').forEach(b=>b.classList.toggle('active',b.textContent===l.toUpperCase()));
+  document.querySelectorAll('[data-i18n]').forEach(el=>{
+    const k=el.getAttribute('data-i18n');
+    if(T[l][k]!==undefined)el.innerHTML=T[l][k];
+  });
+  document.documentElement.lang=l;
+}
+ 
+// ══ NAV ════════════════════════════════════════════════════
+function toggleNav(){document.getElementById('navLinks').classList.toggle('open')}
+ 
+// ══ CUSTOM CURSOR ══════════════════════════════════════════
+const ring=document.getElementById('ring'),dot=document.getElementById('dot');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;dot.style.left=mx+'px';dot.style.top=my+'px'});
+(function ac(){rx+=(mx-rx)*.15;ry+=(my-ry)*.15;ring.style.left=rx+'px';ring.style.top=ry+'px';requestAnimationFrame(ac)})();
+document.querySelectorAll('a,button').forEach(el=>{
+  el.addEventListener('mouseenter',()=>{ring.style.width='52px';ring.style.height='52px';ring.style.borderColor='var(--r2)'});
+  el.addEventListener('mouseleave',()=>{ring.style.width='36px';ring.style.height='36px';ring.style.borderColor='var(--cyan)'});
+});
+ 
+// ══ PARTICLES ══════════════════════════════════════════════
+const cv=document.getElementById('particles'),ctx=cv.getContext('2d');
+let W=cv.width=innerWidth,H=cv.height=innerHeight;
+window.addEventListener('resize',()=>{W=cv.width=innerWidth;H=cv.height=innerHeight});
+const pts=[];
+for(let i=0;i<65;i++)pts.push({x:Math.random()*W,y:Math.random()*H,vx:(Math.random()-.5)*.3,vy:(Math.random()-.5)*.3,r:Math.random()*1.4+.3});
+function dp(){
+  ctx.clearRect(0,0,W,H);
+  pts.forEach(p=>{
+    p.x+=p.vx;p.y+=p.vy;
+    if(p.x<0||p.x>W)p.vx*=-1;if(p.y<0||p.y>H)p.vy*=-1;
+    ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+    ctx.fillStyle='rgba(0,229,255,.45)';ctx.fill();
+  });
+  for(let i=0;i<pts.length;i++)for(let j=i+1;j<pts.length;j++){
+    const dx=pts[i].x-pts[j].x,dy=pts[i].y-pts[j].y,d=Math.sqrt(dx*dx+dy*dy);
+    if(d<120){ctx.beginPath();ctx.moveTo(pts[i].x,pts[i].y);ctx.lineTo(pts[j].x,pts[j].y);ctx.strokeStyle=`rgba(0,229,255,${(1-d/120)*.1})`;ctx.lineWidth=.5;ctx.stroke();}
+  }
+  requestAnimationFrame(dp);
+}
+dp();
+ 
+// ══ SCROLL REVEAL ══════════════════════════════════════════
+const ro=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('vis');ro.unobserve(e.target)}}),{threshold:.1});
+document.querySelectorAll('.reveal').forEach(el=>ro.observe(el));
+</script>
+</body>
+</html>
+ 
